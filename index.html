@@ -125,7 +125,7 @@ if(dock)document.body.className='dock';
 else if(new URLSearchParams(location.search).get('view')==='daily')document.body.className='daily';
 else if(new URLSearchParams(location.search).get('view')==='mascot')document.body.className='mood';
 // change these names to match your GIF files
-const MOODS={idle:'mascot.gif',happy:'happy.gif',cry:'cry.gif',sad:'sad.gif'};
+const MOODS={idle:'idle.gif',happy:'happy.gif',cry:'cry.gif',sad:'sad.gif'};
 let data={s:128,r:'mythic',w:381,l:270, sv:0,dw:0,dl:0,k:0}, history=[], last='';
 
 function load(){
