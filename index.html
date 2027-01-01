@@ -75,6 +75,12 @@ select,input{width:100%;padding:8px 10px;border-radius:12px;border:2px solid var
 .daily #wrap{display:none}
 .daily #daily{display:block;position:relative;width:58.9vw;height:auto;margin-left:38.6vw}
 #daily text{font:600 132px 'Fredoka',Arial,sans-serif;text-anchor:middle;fill:#fff;stroke-width:12;stroke-linejoin:round;paint-order:stroke}
+/* streak mascot */
+#moodbox{display:none;width:100vw;height:100vh;flex-direction:column;align-items:center}
+#mood{flex:1;min-height:0;width:100%;object-fit:contain}
+#bubble{flex:none;display:grid;place-items:center;visibility:hidden;white-space:nowrap;height:40vh;font:700 13vh/1 'Fredoka',Arial,sans-serif;aspect-ratio:480/390;padding-bottom:4%;background:url(bubble.png) center/contain no-repeat;color:#34385a;line-height:1;font-weight:700}
+.mood #wrap{display:none}
+.mood #moodbox{display:flex}
 </style>
 </head>
 <body>
@@ -99,6 +105,8 @@ select,input{width:100%;padding:8px 10px;border-radius:12px;border:2px solid var
   <text id="dl" x="910" y="519" stroke="#e87578"></text>
 </svg>
 
+<div id="moodbox"><span id="bubble"></span><img id="mood" alt=""></div>
+
 <div id="dock">
   <p id="now"></p>
   <div class="row"><button class="win" onclick="match(1)">Win (+1 star)</button><button class="lose" onclick="match(-1)">Lose (−1 star)</button></div>
@@ -115,7 +123,10 @@ const KEY='mlbb-counter', $=id=>document.getElementById(id);
 const dock=new URLSearchParams(location.search).has('dock');
 if(dock)document.body.className='dock';
 else if(new URLSearchParams(location.search).get('view')==='daily')document.body.className='daily';
-let data={s:128,r:'mythic',w:381,l:270, sv:0,dw:0,dl:0}, history=[], last='';
+else if(new URLSearchParams(location.search).get('view')==='mascot')document.body.className='mood';
+// change these names to match your GIF files
+const MOODS={idle:'mascot.gif',happy:'happy.gif',cry:'cry.gif',sad:'sad.gif'};
+let data={s:128,r:'mythic',w:381,l:270, sv:0,dw:0,dl:0,k:0}, history=[], last='';
 
 function load(){
   let raw=null;
@@ -138,8 +149,9 @@ function change(fn){
   d.s=Math.max(0,d.s);
   commit(d);
 }
-function match(r){change(d=>{d.s+=r;if(r>0){d.w++;d.dw++}else{d.l++;d.dl++}})}
-function tally(k){change(d=>{d[k]++;d['d'+k]++})}
+function match(r){change(d=>{d.s+=r;if(r>0){d.w++;d.dw++}else{d.l++;d.dl++}streak(d,r>0)})}
+function tally(k){change(d=>{d[k]++;d['d'+k]++;streak(d,k==='w')})}
+function streak(d,won){d.k=won?Math.max(d.k,0)+1:Math.min(d.k,0)-1}
 function bonus(n){change(d=>{d.s+=n})}
 function savage(n){change(d=>{d.sv=Math.max(0,d.sv+n)})}
 let armed;
@@ -147,7 +159,7 @@ function resetDaily(){
   const b=$('rd');
   const disarm=()=>{clearTimeout(armed);armed=null;b.textContent='Reset daily'};
   if(!armed){b.textContent='Click again';armed=setTimeout(disarm,3000);return}
-  disarm();change(d=>{d.dw=d.dl=0});
+  disarm();change(d=>{d.dw=d.dl=d.k=0});
 }
 function undo(){if(history.length)commit(history.pop())}
 function save(){change(d=>{
@@ -186,7 +198,12 @@ function render(){
     $('s').style.display='inline-block';$('s').classList.add('pop');
   }
   $('s').textContent=s;$('w').textContent=w;$('l').textContent=l;
-  const {sv,dw,dl}=data;
+  const {sv,dw,dl,k}=data;
+  const mood=dw+dl<2?'idle':k>=2?'happy':k<=-2?'cry':'sad';
+  $('bubble').textContent=(k>0?'WS ':'LS ')+Math.abs(k);
+  $('bubble').style.visibility=mood==='happy'||mood==='cry'?'visible':'hidden';
+  // only swap when the mood changes, so the GIF doesn't restart
+  if($('mood').getAttribute('src')!==MOODS[mood])$('mood').src=MOODS[mood];
   $('dsv').textContent=sv;$('dw').textContent=dw;$('dl').textContent=dl;
   $('now').textContent=`${name}   ★ ${s}   Total W ${w} L ${l}   Today W ${dw} L ${dl} Savage ${sv}`;
   $('is').value=s;$('ir').value=r;$('iw').value=w;$('il').value=l;
