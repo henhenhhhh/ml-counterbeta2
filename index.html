@@ -200,8 +200,8 @@ function render(){
   $('s').textContent=s;$('w').textContent=w;$('l').textContent=l;
   const {sv,dw,dl,k}=data;
   const mood=dw+dl<2?'idle':k>=2?'happy':k<=-2?'cry':'sad';
-  $('bubble').textContent=(k>0?'WS ':'LS ')+Math.abs(k);
-  $('bubble').style.visibility=mood==='happy'||mood==='cry'?'visible':'hidden';
+  $('bubble').textContent=mood==='sad'?'WL WL':(k>0?'WS ':'LS ')+Math.abs(k);
+  $('bubble').style.visibility=mood==='idle'?'hidden':'visible';
   // only swap when the mood changes, so the GIF doesn't restart
   if($('mood').getAttribute('src')!==MOODS[mood])$('mood').src=MOODS[mood];
   $('dsv').textContent=sv;$('dw').textContent=dw;$('dl').textContent=dl;
