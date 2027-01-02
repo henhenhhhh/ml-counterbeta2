@@ -208,7 +208,9 @@ function render(){
     $('s').style.display='inline-block';$('s').classList.add('pop');
   }
   $('s').textContent=s;$('w').textContent=w;$('l').textContent=l;
-  const {sv,dw,dl,k}=data;
+  const {sv,dw,dl}=data;
+  // with no wins (or no losses) today, every game is part of the streak
+  const k=!dw&&dl?-dl:!dl&&dw?dw:data.k;
   const mood=dw+dl<2?'idle':k>=2?'happy':k<=-2?'cry':'sad';
   $('bubble').textContent=mood==='sad'?'WL WL':(k>0?'WS ':'LS ')+Math.abs(k);
   $('bubble').style.visibility=mood==='idle'?'hidden':'visible';
