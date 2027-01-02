@@ -88,6 +88,9 @@ select,input{width:100%;padding:8px 10px;border-radius:12px;border:2px solid var
 #card{--ink:#3d3663;--ring:conic-gradient(from var(--ang),#b9a6dc,#8f73c9,#ffc2ea,#8fd3ff,#b9a6dc);border:4px solid transparent;background:linear-gradient(var(--sky),var(--sky)) padding-box,var(--ring) border-box;animation:spin 4s linear infinite}
 #card::before{content:"";position:absolute;inset:-4px;z-index:-1;border-radius:30px;background:var(--ring);filter:blur(11px);animation:spin 4s linear infinite;pointer-events:none}
 #wl span{border:1.5px solid #b9a6dc}
+/* floating streak bubble */
+#bubble{animation:float 2.4s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(2.5vh)}}
 </style>
 </head>
 <body>
